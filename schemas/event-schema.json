@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Northstar Security Event",
+  "type": "object",
+  "required": [
+    "EventId",
+    "TimeGenerated",
+    "EventType",
+    "SourceSystem",
+    "Action",
+    "Result",
+    "Severity",
+    "Description"
+  ],
+  "properties": {
+    "EventId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "TimeGenerated": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "EventType": {
+      "type": "string",
+      "enum": ["Authentication", "Network", "Endpoint"]
+    },
+    "SourceSystem": {
+      "type": "string"
+    },
+    "Username": {
+      "type": ["string", "null"]
+    },
+    "DeviceName": {
+      "type": ["string", "null"]
+    },
+    "SourceIP": {
+      "type": ["string", "null"],
+      "format": "ipv4"
+    },
+    "DestinationIP": {
+      "type": ["string", "null"],
+      "format": "ipv4"
+    },
+    "DestinationPort": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "Protocol": {
+      "type": ["string", "null"]
+    },
+    "Action": {
+      "type": "string"
+    },
+    "Result": {
+      "type": "string"
+    },
+    "Severity": {
+      "type": "string",
+      "enum": ["Informational", "Low", "Medium", "High", "Critical"]
+    },
+    "Description": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,19 @@
+{
+  "authentication_failure_then_success": [
+    "AUTH-0035",
+    "AUTH-0036",
+    "AUTH-0037",
+    "AUTH-0038",
+    "AUTH-0039",
+    "AUTH-0040"
+  ],
+  "restricted_segment_access": [
+    "NET-0033",
+    "NET-0034",
+    "NET-0035"
+  ],
+  "endpoint_security_alerts": [
+    "END-0024",
+    "END-0025"
+  ]
+}
