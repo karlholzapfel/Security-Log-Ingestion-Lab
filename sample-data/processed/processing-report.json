@@ -1,0 +1,8 @@
+{
+    "total_source_records": 100,
+    "parsed_records": 100,
+    "accepted_records": 100,
+    "invalid_records": 0,
+    "duplicate_records": 0,
+    "malformed_records": 0
+}

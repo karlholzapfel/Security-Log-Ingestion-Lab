@@ -192,11 +192,11 @@ The initial project environment, synthetic telemetry dataset, and event schema h
 - Deployed the Azure resource group `rg-security-log-lab`.
 - Deployed the Log Analytics workspace `law-security-log-lab` in East US.
 - Established the initial architecture and security design.
+- Develop and test Python event validation and normalization.
+- Implement rejected-record handling and processing reports.
 
 ### Pending Implementation
 
-- Develop and test Python event validation and normalization.
-- Implement rejected-record handling and processing reports.
 - Configure a custom Log Analytics table.
 - Create and configure an Azure Data Collection Rule (DCR).
 - Implement authenticated ingestion through the Azure Monitor Logs Ingestion API.

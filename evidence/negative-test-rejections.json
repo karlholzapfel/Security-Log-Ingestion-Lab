@@ -1,0 +1,28 @@
+{
+    "invalid": [
+        {
+            "EventId": "INVALID-001"
+        }
+    ],
+    "duplicates": [
+        {
+            "EventId": "AUTH-0001",
+            "TimeGenerated": "2026-11-22T12:00:00Z",
+            "EventType": "Authentication",
+            "SourceSystem": "IdentityProvider",
+            "Action": "Login",
+            "Result": "Failure",
+            "Severity": "Informational",
+            "Description": "Authentication event: Login - Failure",
+            "Username": "user1",
+            "DeviceName": "NFS-WS-001",
+            "SourceIP": "10.10.10.20",
+            "DestinationIP": "10.10.20.10",
+            "DestinationPort": 443,
+            "Protocol": "TCP"
+        }
+    ],
+    "malformed": [
+        "{\"EventId\": \"MALFORMED-001\"\n"
+    ]
+}
