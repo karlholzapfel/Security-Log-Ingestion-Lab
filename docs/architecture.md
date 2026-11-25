@@ -194,13 +194,16 @@ The initial project environment, synthetic telemetry dataset, and event schema h
 - Established the initial architecture and security design.
 - Develop and test Python event validation and normalization.
 - Implement rejected-record handling and processing reports.
+- Configure Log Analytics workspace.
+- Configure a custom Log Analytics table.
+- Create and deploy Data Collection Endpoint (DCE).
+- Create and configure an Azure Data Collection Rule (DCR).
+- Authentication is handlded by application app-security-log-ingestion.
+- Implement authenticated ingestion through the Azure Monitor Logs Ingestion API.
+- Verify source-to-destination record completeness.
 
 ### Pending Implementation
 
-- Configure a custom Log Analytics table.
-- Create and configure an Azure Data Collection Rule (DCR).
-- Implement authenticated ingestion through the Azure Monitor Logs Ingestion API.
-- Verify source-to-destination record completeness.
 - Develop KQL investigation queries and validate findings against the ground-truth dataset.
 
 ### Next Phase
