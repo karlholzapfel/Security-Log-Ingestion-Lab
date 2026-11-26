@@ -1,0 +1,7 @@
+SecurityTelemetry_CL
+| where isnotnull(EventTime)
+| where EventType == "Authentication"
+| where Username == "compromised.test"
+| where SourceIP == "198.51.100.25"
+| project EventTime, EventId, Username, SourceIP, Result, Severity
+| order by EventTime asc

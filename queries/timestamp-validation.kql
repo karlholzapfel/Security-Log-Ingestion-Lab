@@ -1,0 +1,8 @@
+SecurityTelemetry_CL
+| where isnotnull(EventTime)
+| summarize
+    TotalRecords = count(),
+    UniqueEvents = count_distinct(EventId),
+    UniqueTimestamps = count_distinct(EventTime),
+    Earliest = min(EventTime),
+    Latest = max(EventTime)

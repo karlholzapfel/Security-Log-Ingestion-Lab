@@ -1,0 +1,7 @@
+SecurityTelemetry_CL
+| where isnotnull(EventTime)
+| where EventType == "Endpoint"
+| where Severity in ("High", "Critical")
+| project EventTime, EventId, DeviceName,
+    ProcessName, Action, Result, Severity, Description
+| order by EventTime asc

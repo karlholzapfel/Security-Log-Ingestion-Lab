@@ -14,6 +14,7 @@ def normalize_event(event):
     timestamp = new_time.astimezone(timezone.utc)
     formatted_timestamp = timestamp.isoformat()
     normalized["TimeGenerated"] = formatted_timestamp.replace("+00:00", "Z")
+    normalized["EventTime"] = normalized["TimeGenerated"]
     return normalized
 
 
@@ -50,7 +51,7 @@ with open("sample-data/security-events.ndjson", "r", encoding="utf-8-sig") as fi
     print("Total Parsed Records:", len(events))
     print("Valid Records:", len(valid_events))
     print("Invalid Records:", len(invalid_events)) 
-    print("Duplucate Records:", len(duplicate_events))
+    print("Duplicate Records:", len(duplicate_events))
     print("Malformed Records:", len(malformed_events))
 
 
@@ -60,6 +61,7 @@ from pathlib import Path
 
 output_dir = Path("sample-data/processed")
 output_dir.mkdir(parents=True, exist_ok=True)
+
 
 # Write normalized events
 with open(output_dir / "normalized-events.ndjson", "w", encoding="utf-8") as output:

@@ -1,0 +1,8 @@
+SecurityTelemetry_CL
+| where isnotnull(EventTime)
+| where EventType == "Network"
+| where Result == "Denied"
+| project EventTime, EventId, SourceIP,
+    DestinationIP, DestinationPort, Action,
+    Result, Severity
+| order by EventTime asc

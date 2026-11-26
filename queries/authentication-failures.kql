@@ -1,0 +1,11 @@
+SecurityTelemetry_CL
+| where isnotnull(EventTime)
+| where EventType == "Authentication"
+| where Result == "Failure"
+| summarize
+    FailedAttempts = count(),
+    FirstAttempt = min(EventTime),
+    LastAttempt = max(EventTime)
+    by Username, SourceIP
+| where FailedAttempts >= 5
+| order by FailedAttempts desc
