@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-`Security telemetry` ingested into `Azure Log Analytics` was validated and investigated using `Kusto Query Language (KQL)`. Testing focused on data completeness, timestamp integrity, event uniqueness, and identification of predefined suspicious activity within the synthetic dataset.
+Security telemetry ingested into Azure Log Analytics was validated and investigated using Kusto Query Language (KQL). Testing focused on data completeness, timestamp integrity, event uniqueness, and identification of predefined suspicious activity within the synthetic dataset.
 
 ## 2. Timestamp Integrity
 
@@ -11,8 +11,8 @@ Initial validation identified that Azure had replaced historical `TimeGenerated`
 The following corrective measures were implemented:
 
 - Updated the Python normalization function to preserve original event timestamps in a dedicated `EventTime` field.
-- Extended the Log Analytics `custom table schema`.
-- Updated the `Data Collection Rule` through an ARM template deployment.
+- Extended the Log Analytics custom table schema.
+- Updated the Data Collection Rule through an ARM template deployment.
 - Resubmitted the 100 normalized security events.
 - Validated the corrected dataset using KQL.
 
@@ -43,7 +43,7 @@ The observed sequence is consistent with a potential brute-force account comprom
 
 ## 4. Network Investigation
 
-Nine denied network connections were identified, including three high-severity attempts originating from `10.10.10.99` and targeting `10.10.30.10`.
+Nine denied network connections were identified, including three high-severity attempts originating from 10.10.10.99 and targeting 10.10.30.10.
 
 | Event ID | Destination Port | Associated Service |
 |---|---:|---|
@@ -55,7 +55,7 @@ The activity is consistent with attempted reconnaissance or lateral movement aga
 
 ## 5. Endpoint Investigation
 
-Two elevated-severity endpoint security events were identified on workstation `NFS-WS-099`.
+Two elevated-severity endpoint security events were identified on workstation NFS-WS-099.
 
 | Event ID | Process | Result | Severity |
 |---|---|---|---|
