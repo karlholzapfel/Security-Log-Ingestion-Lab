@@ -1,174 +1,162 @@
-# Security Telemetry Ingestion Architecture
+# Azure Security Telemetry Ingestion
 
-## 1. Architecture Overview
+## 1. Overview
 
-The security telemetry ingestion pipeline collects, parses, validates, and normalizes security event records for centralized storage and investigation using Kusto Query Language (KQL).
+The Azure ingestion infrastructure provides a centralized destination for validated and normalized security telemetry.
 
-The lab represents the security monitoring environment of Northstar Financial Services using synthetic authentication, network, and endpoint telemetry.
+A Python ingestion client authenticates using a dedicated Microsoft Entra application identity and submits records through the Azure Monitor Logs Ingestion API.
 
-### Architecture Diagram
-
-```mermaid
-flowchart TD
-    A[Synthetic Event Generator] --> B[Raw NDJSON Telemetry]
-    B --> C[Python Processing Utility]
-    D[JSON Schema] --> C
-    C --> E[Rejected Records]
-    C --> F[Normalized Telemetry]
-    C --> G[Processing Report]
-    F --> H[Python Ingestion Client]
-    I[Microsoft Entra ID] -->|Access Token| H
-    H -->|HTTPS| J[Azure Monitor Logs Ingestion API / DCE]
-    K[Data Collection Rule] -.->|Schema and Routing| J
-    J --> L[Log Analytics Custom Table]
-    L --> M[KQL Security Investigations]
-    M --> N[Ground Truth Verification]
-```
-
-## 2. Telemetry Sources
-
-The pipeline processes three categories of synthetic security events.
-
-| Event Category | Records | Representative Sources |
-|---|---:|---|
-| Authentication | 40 | Identity providers and enterprise applications |
-| Network | 35 | Firewalls, routers, switches, and IDS/IPS |
-| Endpoint | 25 | Workstations, operating systems, and endpoint security agents |
-| **Total** | **100** | |
-
-Authentication telemetry provides visibility into successful and failed sign-in attempts.
-
-Network telemetry represents connection attempts, allowed and denied traffic, and activity across network segments.
-
-Endpoint telemetry represents process execution, malware detections, and security alerts.
-
-All records are synthetically generated. No production systems or sensitive organizational telemetry are used.
-
-## 3. Data Processing
-
-The Python processing utility performs the following operations:
-
-1. Reads individual records from the source NDJSON file.
-2. Parses JSON and handles malformed records.
-3. Validates records against the event schema.
-4. Identifies duplicate event identifiers.
-5. Normalizes timestamps to UTC.
-6. Preserves original event chronology in the EventTime field.
-7. Separates accepted and rejected records.
-8. Generates normalized telemetry and processing reports.
-
-### Data Integrity and Error Handling
-
-Original telemetry remains unchanged. Invalid, malformed, and duplicate records are preserved separately rather than silently discarded.
-
-Maintaining rejected records supports troubleshooting, forensic analysis, and investigation of potential data integrity issues.
-
-### Retention Considerations
-
-Production retention policies should balance investigative requirements, storage costs, privacy obligations, and sensitive information exposure.
-
-## 4. Azure Ingestion
-
-The Python ingestion client submits normalized telemetry through the Azure Monitor Logs Ingestion API.
-
-A dedicated Microsoft Entra application identity authenticates the client. The associated service principal receives ingestion authorization through Azure role-based access control.
-
-The Data Collection Endpoint provides the ingestion endpoint, while the Data Collection Rule defines the incoming schema, transformation, and destination.
-
-### Azure Resources
+## 2. Azure Infrastructure
 
 | Resource | Name |
 |---|---|
 | Resource group | rg-security-log-lab |
 | Log Analytics workspace | law-security-log-lab |
+| Custom table | SecurityTelemetry_CL |
 | Data Collection Endpoint | dce-security-log-lab |
 | Data Collection Rule | dcr-security-log-lab |
-| Custom table | SecurityTelemetry_CL |
 | Entra application | app-security-log-ingestion |
 
-### Ingestion Verification
+All regional infrastructure was deployed in East US. The custom table uses the Analytics plan with 30-day retention.
 
-A successful API response confirms request acceptance but does not independently establish that every record is available for querying.
-
-KQL verification was used to confirm record counts, event distribution, unique event identifiers, and timestamp boundaries.
-
-## 5. Storage and Investigation
-
-Validated telemetry is stored in the SecurityTelemetry_CL custom table within Azure Log Analytics.
-
-### Timestamp Preservation
-
-Initial ingestion identified a timestamp integrity issue in which historical TimeGenerated values were replaced by Azure.
-
-The pipeline was updated to preserve original event timestamps in a dedicated EventTime field. The destination table and Data Collection Rule were extended to accommodate this field.
-
-Investigation queries use EventTime to reconstruct original event chronology.
-
-### Security Investigations
-
-KQL queries were developed to investigate:
-
-- Repeated authentication failures.
-- Failed authentication attempts followed by a successful login.
-- Denied network connections to restricted infrastructure.
-- High-severity and critical endpoint security events.
-
-Investigation results were compared against the synthetic ground-truth dataset.
-
-All three predefined suspicious activity scenarios were successfully identified.
-
-## 6. Security Considerations
-
-### Encryption in Transit
-
-Telemetry is transmitted through HTTPS using Transport Layer Security (TLS).
-
-### Authentication
+## 3. Authentication and Authorization
 
 The ingestion client uses Microsoft Entra application authentication through the Azure Identity SDK.
 
-Credentials are supplied through temporary environment variables rather than hardcoded into source files.
+The application's service principal is assigned the Monitoring Metrics Publisher role at the Data Collection Rule resource scope.
 
-### Authorization and Least Privilege
+This limits authorization to the required ingestion resource rather than granting broader subscription-level permissions.
 
-The ingestion application's service principal is assigned the Monitoring Metrics Publisher role at the Data Collection Rule resource scope.
+### Environment Configuration
 
-This restricts ingestion authorization without granting broader administrative permissions.
+The ingestion client requires the following environment variables:
 
-### Telemetry Confidentiality and Integrity
-
-Original records are preserved, validation failures are documented, and accepted telemetry is verified after ingestion.
-
-The repository contains synthetic telemetry rather than sensitive production records.
-
-### Credential Management
-
-Client secrets must not be committed to source control or included in published evidence. Temporary lab credentials are designated for revocation during project cleanup.
-
-## 7. Implementation Status
-
-**November 27, 2026 — Technical implementation complete.**
-
-| Component | Status |
+| Variable | Purpose |
 |---|---|
-| Synthetic telemetry generation | Complete |
-| JSON event schema | Complete |
-| Python validation and normalization | Complete |
-| Rejected-record handling | Complete |
-| Baseline and negative testing | Complete |
-| Azure infrastructure | Complete |
-| Application authentication and RBAC | Complete |
-| Authenticated telemetry ingestion | Complete |
-| Timestamp preservation | Complete |
-| KQL investigation queries | Complete |
-| Ground truth verification | Complete |
+| AZURE_TENANT_ID | Microsoft Entra directory identifier |
+| AZURE_CLIENT_ID | Application identifier |
+| AZURE_CLIENT_SECRET | Application authentication secret |
+| AZURE_DCE_ENDPOINT | Logs ingestion endpoint |
+| AZURE_DCR_IMMUTABLE_ID | Data Collection Rule immutable identifier |
+| AZURE_DCR_STREAM | Configured input stream |
 
-### Known Limitations
+The configured stream is Custom-SecurityTelemetry_CL.
 
-- Telemetry is synthetic rather than continuously collected from production systems.
-- Duplicate detection is limited to individual processing runs.
-- Repeated ingestion can introduce duplicate records.
-- Exhaustive individual field reconciliation has not been performed.
-- Automated alerting and incident response are outside the project scope.
+Environment variables configured within a PowerShell session must be reestablished when starting a new session.
 
-The completed lab demonstrates an end-to-end security telemetry ingestion and investigation workflow.
+Credential values are not included in this documentation.
+
+## 4. Ingestion Configuration
+
+The Data Collection Rule defines the incoming telemetry schema and routes records to the custom Log Analytics table.
+
+### Final Telemetry Schema
+
+| Field | Data Type |
+|---|---|
+| EventId | string |
+| TimeGenerated | datetime |
+| EventTime | datetime |
+| EventType | string |
+| SourceSystem | string |
+| Action | string |
+| Result | string |
+| Severity | string |
+| Description | string |
+| Username | string |
+| DeviceName | string |
+| SourceIP | string |
+| DestinationIP | string |
+| DestinationPort | integer |
+| Protocol | string |
+| ProcessName | string |
+
+### Data Flow
+
+- Input stream: Custom-SecurityTelemetry_CL
+- Destination table: SecurityTelemetry_CL
+- Transport: HTTPS
+- Client library: Azure Monitor Ingestion SDK
+
+The Python ingestion client reads normalized NDJSON records and submits them to the configured ingestion endpoint.
+
+### Timestamp Preservation
+
+Initial ingestion revealed that Azure had replaced historical TimeGenerated values.
+
+To preserve original event chronology:
+
+1. The Python normalization function was updated to populate EventTime.
+2. The custom Log Analytics table was extended with an EventTime datetime column.
+3. The Data Collection Rule was updated through an ARM template deployment.
+4. The normalized dataset was regenerated and submitted.
+5. KQL queries verified corrected event timestamps.
+
+Security investigation queries reference EventTime rather than relying exclusively on TimeGenerated.
+
+## 5. Troubleshooting
+
+| Issue | Resolution |
+|---|---|
+| Unregistered Microsoft.Insights provider | Registered the required resource provider |
+| DNS resolution failure | Corrected the ingestion endpoint hostname |
+| Ingestion authorization failure | Established the required DCR-scoped RBAC assignment |
+| Missing environment variables | Reconfigured the temporary PowerShell session |
+| Invalid client secret authentication | Created a valid client secret and assigned its value directly |
+| Historical timestamp replacement | Added a dedicated EventTime field |
+| Delayed query visibility | Allowed Azure ingestion processing to complete |
+
+Authorization issues were resolved without expanding the application's permission scope.
+
+The exact cause of the repeated client secret authentication failures was not conclusively established.
+
+## 6. Ingestion Verification
+
+### Initial Ingestion
+
+| Metric | Expected | Actual |
+|---|---:|---:|
+| Total records | 100 | 100 |
+| Authentication events | 40 | 40 |
+| Network events | 35 | 35 |
+| Endpoint events | 25 | 25 |
+| Duplicate event identifiers | 0 | 0 |
+
+### Corrected Ingestion
+
+| Metric | Expected | Actual |
+|---|---:|---:|
+| Total stored records | 200 | 200 |
+| Original batch | 100 | 100 |
+| Corrected batch | 100 | 100 |
+| Unique corrected event identifiers | 100 | 100 |
+| Unique corrected timestamps | 100 | 100 |
+
+The original ingestion batch was retained for comparison.
+
+Investigation queries exclude original records using the following KQL filter:
+
+```kusto
+| where isnotnull(EventTime)
+```
+
+The corrected dataset preserved the expected event timestamp boundaries and supported successful investigation of all three predefined suspicious activity scenarios.
+
+## 7. Security Considerations and Limitations
+
+- Application authentication uses a dedicated service principal.
+- Authorization is restricted to the Data Collection Rule resource scope.
+- Credentials are supplied through environment variables.
+- Telemetry is transmitted over HTTPS.
+- Repeated ingestion executions can introduce duplicate records.
+- Temporary client secrets require secure handling and revocation.
+- Environment variables are not a substitute for managed secret storage in production environments.
+- Exhaustive source-to-destination field reconciliation remains outside the completed validation scope.
+
+## 8. Implementation Status
+
+**November 25, 2026:** Azure ingestion infrastructure deployed, application authentication configured, telemetry submitted, and preliminary ingestion verification passed.
+
+**November 26, 2026:** Timestamp preservation implemented, corrected telemetry submitted, and KQL security investigations successfully completed.
+
+Azure ingestion satisfies the defined technical requirements of the lab.
